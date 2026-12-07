@@ -38,6 +38,23 @@ if (ENTRY.trim() !== ENTRY || ENTRY.trim().length === 0) {
 if (ENTRY.includes("  ")) {
   fail("entry must not contain double spaces");
 }
+// The brief asks for a specific doomsday date, not a vague era: require a
+// full "Month D, YYYY" date somewhere in the line.
+const DATE_RE =
+  /\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/;
+if (!DATE_RE.test(ENTRY)) {
+  fail("entry must name a specific date (Month D, YYYY)");
+}
+// And the joke itself: everything after the em dash is the reason the
+// world ends that day, so it must exist and carry real content.
+const dashIndex = ENTRY.indexOf(" — ");
+if (dashIndex === -1) {
+  fail("entry must separate the date from its reason with an em dash");
+}
+const reason = ENTRY.slice(dashIndex + 3).trim();
+if (reason.length === 0) {
+  fail("entry reason after the em dash must not be empty");
+}
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
